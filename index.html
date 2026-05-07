@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>PIC — Internal AI Adoption · Rock 1 · Q2 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap');
+
+:root {
+  --black: #000;
+  --gold: #F5A623;
+  --gold-dim: rgba(245,166,35,0.12);
+  --gold-mid: rgba(245,166,35,0.35);
+  --white: #fff;
+  --gray: rgba(255,255,255,0.38);
+  --gray-lt: rgba(255,255,255,0.55);
+  --surface: #0a0a0a;
+  --surface2: #111;
+  --border: rgba(245,166,35,0.1);
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:#000;color:#fff;font-family:'DM Sans',sans-serif;overflow-x:hidden;}
+
+/* ── PROGRESS ── */
+#prog{position:fixed;top:0;left:0;height:2px;background:var(--gold);width:0%;z-index:200;transition:width .08s linear;}
+
+/* ── SIDE DOTS ── */
+#sidenav{position:fixed;right:20px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:200;}
+.sdot{width:5px;height:5px;border-radius:50%;background:rgba(245,166,35,0.2);cursor:pointer;transition:all .3s;}
+.sdot.on{background:var(--gold);transform:scale(1.7);}
+.sdot-tip{position:absolute;right:16px;top:50%;transform:translateY(-50%);background:#111;border:0.5px solid var(--border);color:rgba(255,255,255,0.7);font-size:10px;padding:4px 10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;border-radius:2px;}
+.sdot:hover .sdot-tip{opacity:1;}
+
+
+
+/* ── SECTION BASE ── */
+.scene{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+  padding:120px 60px 80px;
+}
+.scene.compact{min-height:auto;padding:100px 60px 80px;}
+.scene-tag{
+  position:absolute;top:28px;left:50%;transform:translateX(-50%);
+  font-size:9px;letter-spacing:0.26em;color:rgba(245,166,35,0.4);
+  text-transform:uppercase;font-weight:500;z-index:10;white-space:nowrap;
+}
+canvas.bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+
+/* ── REVEAL ── */
+.fu{opacity:0;transform:translateY(44px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1);}
+.fl{opacity:0;transform:translateX(-36px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1);}
+.fr{opacity:0;transform:translateX(36px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1);}
+.si{opacity:0;transform:scale(.9);transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1);}
+.d1{transition-delay:.12s;}.d2{transition-delay:.24s;}.d3{transition-delay:.36s;}
+.d4{transition-delay:.48s;}.d5{transition-delay:.6s;}.d6{transition-delay:.72s;}
+.on{opacity:1!important;transform:none!important;}
+
+/* ── TYPE ── */
+.eyebrow{display:block;font-size:9px;letter-spacing:0.28em;color:var(--gold);text-transform:uppercase;font-weight:500;margin-bottom:20px;}
+.serif-hero{font-family:'DM Serif Display',serif;font-size:68px;line-height:1.0;color:#fff;}
+.serif-xl{font-family:'DM Serif Display',serif;font-size:52px;line-height:1.08;color:#fff;}
+.serif-lg{font-family:'DM Serif Display',serif;font-size:40px;line-height:1.12;color:#fff;}
+.serif-md{font-family:'DM Serif Display',serif;font-size:30px;line-height:1.2;color:#fff;}
+.gold-text{color:var(--gold);}
+.italic{font-style:italic;}
+.body-text{font-size:14px;color:var(--gray);line-height:1.8;}
+.body-lt{font-size:13px;color:rgba(255,255,255,0.5);line-height:1.75;}
+.label{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);font-weight:500;}
+
+/* ── LAYOUT HELPERS ── */
+.inner{position:relative;z-index:5;width:100%;max-width:720px;}
+.inner-sm{position:relative;z-index:5;width:100%;max-width:560px;}
+.inner-lg{position:relative;z-index:5;width:100%;max-width:860px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;}
+.mb8{margin-bottom:8px;}.mb12{margin-bottom:12px;}.mb16{margin-bottom:16px;}
+.mb20{margin-bottom:20px;}.mb28{margin-bottom:28px;}.mb36{margin-bottom:36px;}.mb48{margin-bottom:48px;}
+.mt16{margin-top:16px;}.mt24{margin-top:24px;}.mt32{margin-top:32px;}
+
+/* ── GOLD DIVIDER ── */
+.gold-rule{width:40px;height:1.5px;background:var(--gold);margin:24px 0;opacity:.5;}
+.gold-rule.center{margin:24px auto;}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:4px;padding:24px 22px;position:relative;}
+.card.gold-top::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gold);}
+.card.gold-left::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--gold);}
+.card-title{font-size:13px;font-weight:500;color:#fff;margin-bottom:8px;}
+.card-body{font-size:12px;color:var(--gray);line-height:1.65;}
+.card-num{font-family:'DM Serif Display',serif;font-size:48px;color:var(--gold);line-height:1;margin-bottom:10px;}
+.card-num-sm{font-family:'DM Serif Display',serif;font-size:36px;color:var(--gold);line-height:1;margin-bottom:8px;}
+
+/* ── QUOTE BLOCK ── */
+.quote-wrap{border-left:2px solid var(--gold);padding-left:28px;}
+.quote-text{font-family:'DM Serif Display',serif;font-size:24px;line-height:1.4;color:#fff;margin-bottom:14px;}
+.quote-attr{font-size:10px;letter-spacing:0.14em;color:rgba(245,166,35,0.45);text-transform:uppercase;}
+
+/* ── BULLET LIST ── */
+.bullet-list{display:flex;flex-direction:column;gap:0;}
+.bullet-item{display:flex;gap:14px;padding:13px 0;border-bottom:0.5px solid rgba(255,255,255,0.05);align-items:flex-start;}
+.bullet-item:last-child{border-bottom:none;}
+.bdot{width:5px;height:5px;border-radius:50%;background:var(--gold);margin-top:7px;flex-shrink:0;}
+.btext{font-size:13px;color:rgba(255,255,255,0.6);line-height:1.6;}
+.btext strong{color:#fff;font-weight:500;}
+
+/* ── NUMBERED LIST ── */
+.num-list{display:flex;flex-direction:column;gap:0;}
+.num-item{display:flex;gap:20px;padding:18px 0;border-bottom:0.5px solid rgba(255,255,255,0.05);align-items:flex-start;}
+.num-item:last-child{border-bottom:none;}
+.nnum{font-family:'DM Serif Display',serif;font-size:36px;color:rgba(245,166,35,0.18);line-height:1;min-width:44px;}
+.nbody{}
+.ntitle{font-size:15px;font-weight:500;color:#fff;margin-bottom:5px;}
+.ndesc{font-size:12px;color:var(--gray);line-height:1.6;}
+
+/* ── TIMELINE ── */
+.timeline{padding-left:28px;position:relative;}
+.timeline::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:1px;background:rgba(245,166,35,0.18);}
+.tl-item{position:relative;padding-bottom:32px;}
+.tl-item:last-child{padding-bottom:0;}
+.tl-dot{position:absolute;left:-32px;top:5px;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--gold);background:#000;}
+.tl-dot.done{background:var(--gold);}
+.tl-tag{font-size:9px;letter-spacing:0.18em;color:var(--gold);text-transform:uppercase;font-weight:500;margin-bottom:5px;}
+.tl-title{font-size:17px;font-weight:500;color:#fff;margin-bottom:5px;}
+.tl-body{font-size:12px;color:var(--gray);line-height:1.65;margin-bottom:8px;}
+.tl-chip{display:inline-block;font-size:9px;letter-spacing:0.12em;color:rgba(245,166,35,0.5);text-transform:uppercase;border:0.5px solid rgba(245,166,35,0.2);padding:3px 9px;border-radius:2px;}
+
+/* ── LEVEL CARDS ── */
+.level-card{display:grid;grid-template-columns:130px 1fr;border:0.5px solid var(--border);margin-bottom:2px;}
+.level-tag-cell{background:var(--gold);display:flex;align-items:center;justify-content:center;padding:24px 12px;font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#000;text-align:center;}
+.level-body-cell{background:var(--surface);padding:22px 24px;}
+.level-title{font-size:14px;font-weight:500;color:#fff;margin-bottom:5px;}
+.level-desc{font-size:12px;color:var(--gray);line-height:1.6;}
+
+/* ── REFRAME BOX ── */
+.reframe{background:var(--gold);padding:24px 28px;margin-top:2px;}
+.reframe p{font-size:14px;font-weight:500;color:#000;line-height:1.55;}
+
+/* ── BIG STAT GRID ── */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+.stat-cell{background:var(--surface);border:0.5px solid var(--border);padding:32px 28px;position:relative;overflow:hidden;}
+.stat-cell::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform 1s cubic-bezier(.22,1,.36,1);}
+.stat-cell.on::after{transform:scaleX(1);}
+.stat-num{font-family:'DM Serif Display',serif;font-size:60px;color:var(--gold);line-height:1;margin-bottom:8px;}
+.stat-label{font-size:12px;color:var(--gray);line-height:1.5;max-width:220px;}
+
+/* ── RISK BARS ── */
+.risk-item{margin-bottom:22px;}
+.risk-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+.risk-name{font-size:13px;color:rgba(255,255,255,0.7);}
+.risk-status{font-size:9px;letter-spacing:0.14em;color:var(--gold);text-transform:uppercase;font-weight:500;}
+.risk-track{height:1.5px;background:rgba(245,166,35,0.1);position:relative;overflow:hidden;}
+.risk-fill{position:absolute;left:0;top:0;bottom:0;background:var(--gold);width:0%;transition:width 1.3s cubic-bezier(.22,1,.36,1);}
+.risk-note{font-size:11px;color:rgba(255,255,255,0.28);margin-top:6px;line-height:1.5;}
+
+/* ── KPI TABLE ── */
+.kpi-list{display:flex;flex-direction:column;gap:2px;}
+.kpi-row{display:grid;grid-template-columns:1fr 90px;background:var(--surface);border:0.5px solid rgba(245,166,35,0.06);}
+.kpi-left{padding:18px 20px;}
+.kpi-name{font-size:13px;font-weight:500;color:#fff;margin-bottom:3px;}
+.kpi-def{font-size:11px;color:var(--gray);line-height:1.5;}
+.kpi-owner{background:rgba(245,166,35,0.05);display:flex;align-items:center;justify-content:center;padding:12px;font-size:10px;letter-spacing:.08em;color:var(--gold);text-align:center;line-height:1.4;border-left:0.5px solid rgba(245,166,35,0.1);}
+
+/* ── NEXT STEPS TABLE ── */
+.steps-list{display:flex;flex-direction:column;gap:2px;}
+.step-row{display:grid;grid-template-columns:32px 1fr 110px 100px 80px;background:var(--surface);border:0.5px solid rgba(245,166,35,0.06);align-items:stretch;}
+.step-num-cell{background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:#000;}
+.step-cell{padding:14px 16px;font-size:12px;color:rgba(255,255,255,0.65);line-height:1.5;border-left:0.5px solid rgba(245,166,35,0.06);}
+.step-cell.action{color:rgba(255,255,255,0.8);}
+.step-status{display:inline-block;font-size:9px;letter-spacing:.1em;padding:3px 8px;border-radius:2px;text-transform:uppercase;font-weight:500;}
+.status-done{background:rgba(245,166,35,0.15);color:var(--gold);}
+.status-prog{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.5);}
+.status-pend{background:transparent;color:rgba(255,255,255,0.25);border:0.5px solid rgba(255,255,255,0.1);}
+.steps-header{display:grid;grid-template-columns:32px 1fr 110px 100px 80px;background:#000;border:0.5px solid rgba(245,166,35,0.15);margin-bottom:2px;}
+.sh-cell{padding:10px 16px;font-size:9px;letter-spacing:0.16em;color:rgba(245,166,35,0.45);text-transform:uppercase;font-weight:500;border-left:0.5px solid rgba(245,166,35,0.06);}
+.sh-cell:first-child{border-left:none;}
+
+/* ── ELT TABLE ── */
+.elt-grid{display:grid;grid-template-columns:140px 1fr 1fr;gap:2px;}
+.elt-cell{background:var(--surface);border:0.5px solid var(--border);padding:20px 18px;}
+.elt-tag{background:var(--gold);padding:20px 18px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#000;text-align:center;}
+.elt-label{font-size:9px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase;margin-bottom:8px;font-weight:500;}
+.elt-text{font-size:12px;color:var(--gray);line-height:1.6;}
+
+/* ── CADENCE TABLE ── */
+.cad-list{display:flex;flex-direction:column;gap:2px;}
+.cad-row{display:grid;grid-template-columns:200px 90px 120px 1fr;border:0.5px solid rgba(245,166,35,0.07);background:var(--surface);}
+.cad-cell{padding:16px 18px;font-size:12px;color:var(--gray);line-height:1.5;border-left:0.5px solid rgba(245,166,35,0.06);}
+.cad-cell:first-child{border-left:none;color:rgba(255,255,255,0.8);font-weight:500;}
+.cad-cell.highlight{color:var(--gold);}
+.cad-header{display:grid;grid-template-columns:200px 90px 120px 1fr;border:0.5px solid rgba(245,166,35,0.15);background:#000;margin-bottom:2px;}
+.ch-cell{padding:10px 18px;font-size:9px;letter-spacing:.16em;color:rgba(245,166,35,0.45);text-transform:uppercase;font-weight:500;border-left:0.5px solid rgba(245,166,35,0.06);}
+.ch-cell:first-child{border-left:none;}
+
+/* ── MODES ── */
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+.mode-card{background:var(--surface);border:0.5px solid var(--border);overflow:hidden;}
+.mode-header{background:var(--gold);padding:12px 18px;}
+.mode-label{font-size:10px;font-weight:500;color:#000;letter-spacing:.08em;text-transform:uppercase;}
+.mode-body{padding:16px 18px;}
+.mode-desc{font-size:12px;color:var(--gray);line-height:1.6;margin-bottom:8px;}
+.mode-human{font-size:11px;color:rgba(245,166,35,0.6);}
+
+/* ── SCROLL CUE ── */
+.scroll-cue{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:9px;color:rgba(245,166,35,0.3);font-size:9px;letter-spacing:.2em;text-transform:uppercase;}
+.scroll-bar{width:1px;height:44px;background:linear-gradient(to bottom,var(--gold),transparent);animation:sb 2.4s ease-in-out infinite;}
+@keyframes sb{0%,100%{opacity:.15}50%{opacity:.8}}
+
+/* ── COVER SPECIFICS ── */
+.cover-meta{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;font-size:10px;letter-spacing:.14em;color:rgba(245,166,35,0.35);text-transform:uppercase;margin-top:32px;}
+
+/* ── CLOSING ── */
+.close-stacked span{display:block;font-family:'DM Serif Display',serif;font-size:76px;line-height:.96;color:#fff;}
+.close-stacked span.g{color:var(--gold);}
+.close-stacked span.i{font-style:italic;}
+</style>
+</head>
+<body>
+
+<div id="prog"></div>
+
+<!-- SIDE NAV -->
+<div id="sidenav"></div>
+
+
+
+<!-- ═══════════════════════════════════════
+     S0 — COVER
+═══════════════════════════════════════ -->
+<section class="scene" id="s-cover" data-label="Cover">
+  <span class="scene-tag">PIC · Internal AI Adoption · Rock 1 · Q2 2026</span>
+  <canvas class="bg" id="cv-cover"></canvas>
+  <div class="inner" style="text-align:center;">
+    <span class="eyebrow fu">Yes We Can · Work Smart · Solve Problems</span>
+    <h1 class="serif-hero fu d1" style="margin-bottom:6px;">Building the</h1>
+    <h1 class="serif-hero fu d2" style="color:var(--gold);font-style:italic;margin-bottom:6px;">AI&#8209;Native</h1>
+    <h1 class="serif-hero fu d3" style="margin-bottom:24px;">PIC</h1>
+    <p class="body-text fu d4" style="max-width:440px;margin:0 auto;">A working guide for the AI Advisory Board — grounded in the 2026 Work Trend Index and 20 team voices. Scroll or jump to any section.</p>
+    <div class="cover-meta fu d5">
+      <span>AI Advisory Board: Brad · Trista · Ryan · Vince</span>
+      <span>EOQ2 Target</span>
+      <span>Source: 2026 WTI — Microsoft</span>
+    </div>
+  </div>
+  <div class="scroll-cue"><div class="scroll-bar"></div><span>scroll</span></div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S1 — ROCK DEFINITION
+═══════════════════════════════════════ -->
+<section class="scene" id="s-northstar" data-label="01 · Rock Definition">
+  <span class="scene-tag">01 — Rock Definition & North Star</span>
+  <canvas class="bg" id="cv-ns"></canvas>
+  <div class="inner">
+    <span class="eyebrow fu">What this Rock delivers</span>
+    <h2 class="serif-xl fu d1" style="margin-bottom:20px;">Assess. Design.<br>Deploy. <span class="gold-text italic">Compound.</span></h2>
+    <p class="body-text fu d2" style="max-width:580px;margin-bottom:36px;">Assess PIC's AI usage and familiarity, determine optimal Claude Teams deployment scope, and deliver a functioning AI adoption infrastructure — governance, skills, cadence, and culture — with ELT approval secured by EOQ2.</p>
+    <div class="quote-wrap fu d3" style="margin-bottom:40px;">
+      <p class="quote-text">"The constraint for most firms is the gap between what their employees can do and what their organizations are <span class="gold-text">built to support</span>."</p>
+      <span class="quote-attr"><a href="https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization" target="_blank" style="color:inherit;text-decoration:underline;text-decoration-color:rgba(245,166,35,0.3);">2026 Work Trend Index — Microsoft</a></span>
+    </div>
+    <p class="label fu d4" style="margin-bottom:16px;">Success at EOQ2 looks like</p>
+    <div class="bullet-list fu d4">
+      <div class="bullet-item"><div class="bdot"></div><span class="btext">ELT has approved the governance model and phased deployment scope</span></div>
+      <div class="bullet-item"><div class="bdot"></div><span class="btext">Advisory Board fully operational with a defined governance role</span></div>
+      <div class="bullet-item"><div class="bdot"></div><span class="btext">Skills & Artifacts process active, managed centrally by Business Ops</span></div>
+      <div class="bullet-item"><div class="bdot"></div><span class="btext">Cadence running: AI Spotlight at biweekly huddles, #ai-help Slack channel, AI Workshops</span></div>
+      <div class="bullet-item"><div class="bdot"></div><span class="btext">Acceptable use policy published before broad rollout</span></div>
+      <div class="bullet-item"><div class="bdot"></div><span class="btext">KPIs defined and baselined</span></div>
+      <div class="bullet-item"><div class="bdot"></div><span class="btext">PIC is an emerging Learning System — wins captured, insights recycled each quarter</span></div>
+    </div>
+    <div class="gold-rule mt32 fu d5"></div>
+    <p class="label fu d5" style="margin-bottom:12px;">What this Rock is not</p>
+    <div class="three-col fu d5" style="gap:2px;">
+      <div class="card gold-left"><div class="card-body">A tool rollout — this is an <strong style="color:#fff;">operating model redesign</strong></div></div>
+      <div class="card gold-left"><div class="card-body">A top-down mandate — change is <strong style="color:#fff;">led by example</strong>, not enforcement</div></div>
+      <div class="card gold-left"><div class="card-body">Complete at EOQ2 — this Rock <strong style="color:#fff;">establishes the foundation</strong>. Q3+ builds on it.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S2 — BASELINE: GOOD NEWS
+═══════════════════════════════════════ -->
+<section class="scene" id="s-baseline-good" data-label="02 · Baseline">
+  <span class="scene-tag">02 — Where We Are · Survey Baseline · 20 Responses</span>
+  <div class="inner-lg">
+    <span class="eyebrow fu">The good news is real</span>
+    <h2 class="serif-xl fu d1" style="margin-bottom:36px;">This team is<br><span class="gold-text italic">already here.</span></h2>
+    <div class="stat-grid fu d2" style="margin-bottom:2px;">
+      <div class="stat-cell"><div class="stat-num">75%</div><div class="stat-label">Use AI daily — across personal tools, with no shared guardrails in place</div></div>
+      <div class="stat-cell"><div class="stat-num">4.7<span style="font-size:28px;color:rgba(245,166,35,.4)">/5</span></div><div class="stat-label">Openness to doing more with AI in the next 30–60 days</div></div>
+      <div class="stat-cell"><div class="stat-num">4.3<span style="font-size:28px;color:rgba(245,166,35,.4)">/5</span></div><div class="stat-label">Average comfort score. Fear is not the barrier here.</div></div>
+      <div class="stat-cell"><div class="stat-num">75%</div><div class="stat-label">Had 3 or more meaningful AI wins in the last 30 days</div></div>
+    </div>
+    <div class="reframe fu d3"><p>This is not a low-adoption problem. It is an <strong>unsupported high-adoption</strong> situation. The Rock's job is to channel a fire already burning — not light a new one.</p></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S3 — BASELINE: GAPS
+═══════════════════════════════════════ -->
+<section class="scene" id="s-baseline-gaps" data-label="02 · The Gaps">
+  <span class="scene-tag">02 — The Real Gaps</span>
+  <canvas class="bg" id="cv-gaps"></canvas>
+  <div class="inner">
+    <span class="eyebrow fu">Four challenges the Rock must solve</span>
+    <h2 class="serif-xl fu d1" style="margin-bottom:40px;">The gaps are <span class="gold-text italic">also</span> real.</h2>
+    <div class="num-list">
+      <div class="num-item fu d1">
+        <div class="nnum">01</div>
+        <div class="nbody"><div class="ntitle">Tool Sprawl</div><div class="ndesc">At least 8 distinct AI tools in active use — ChatGPT, Claude, Gemini, Copilot, Cursor, Figma AI, Midjourney, and more. No shared standards, no institutional learning, real security exposure. People use whatever they have personal access to.</div></div>
+      </div>
+      <div class="num-item fu d2">
+        <div class="nnum">02</div>
+        <div class="nbody"><div class="ntitle">Quality Control Gap</div><div class="ndesc">90% of the team experienced rework from AI outputs in the last 30 days — 3 had significant rework or risk. The 2026 WTI identifies quality control of AI output as the #1 human skill that matters as AI scales. PIC needs to build this as an org capability, not rely on individual judgment.</div></div>
+      </div>
+      <div class="num-item fu d3">
+        <div class="nnum">03</div>
+        <div class="nbody"><div class="ntitle">Data Privacy & Client Exposure — Unresolved</div><div class="ndesc">60% have medium concern about putting client or work data into AI tools. 8 of 20 are unsure whether current clients have specific data restrictions. 2 clients have confirmed restrictions with details yet to be documented. No policy exists.</div></div>
+      </div>
+      <div class="num-item fu d4">
+        <div class="nnum">04</div>
+        <div class="nbody"><div class="ntitle">Concentrated Advanced Use</div><div class="ndesc">Only 4 of 20 are building agents or reusable workflows — the behavior the 2026 WTI identifies as defining Frontier Professionals. This advanced capability is concentrated in SEO, development, and strategy. The gap will widen without structured knowledge transfer.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S4 — BASELINE: WHAT TEAM WANTS
+═══════════════════════════════════════ -->
+<section class="scene compact" id="s-baseline-wants" data-label="02 · What Team Wants">
+  <span class="scene-tag">02 — What the Team Actually Wants</span>
+  <div class="inner-lg">
+    <span class="eyebrow fu">Support requested · 20 responses</span>
+    <h2 class="serif-lg fu d1" style="margin-bottom:32px;">The #1 ask: <span class="gold-text italic">peer examples</span></h2>
+    <div class="two-col fu d2" style="margin-bottom:2px;">
+      <div class="card gold-top"><div class="card-num-sm">15/20</div><div class="card-title">Peer examples from teammates</div><div class="card-body">Plan response: <strong style="color:var(--gold);">AI Spotlight at biweekly huddles</strong> — Advisory Board curates wins on their behalf. Removes friction for those not ready to share publicly.</div></div>
+      <div class="card gold-top"><div class="card-num-sm">14/20</div><div class="card-title">Dedicated time to experiment</div><div class="card-body">Plan response: <strong style="color:var(--gold);">#ai-help Slack channel</strong> as front door + selective 1:1 outreach from the Advisory Board based on use case log patterns.</div></div>
+    </div>
+    <div class="two-col fu d3" style="margin-bottom:2px;">
+      <div class="card gold-top"><div class="card-num-sm">12/20</div><div class="card-title">Short videos or walkthroughs</div><div class="card-body">Plan response: <strong style="color:var(--gold);">Advisory Board deliverables</strong> — skills briefs + workshop recordings.</div></div>
+      <div class="card gold-top"><div class="card-num-sm">9/20</div><div class="card-title">Better tool access or integrations</div><div class="card-body">Plan response: <strong style="color:var(--gold);">Claude Teams deployment</strong> — sanctioned primary environment.</div></div>
+    </div>
+    <div class="two-col fu d4">
+      <div class="card gold-top"><div class="card-num-sm">7/20</div><div class="card-title">Written playbooks or prompt templates</div><div class="card-body">Plan response: <strong style="color:var(--gold);">Prompt Library</strong> — shared repo of proven prompts, managed in Slite.</div></div>
+      <div class="card gold-top"><div class="card-num-sm">7/20</div><div class="card-title">Live group workshops</div><div class="card-body">Plan response: <strong style="color:var(--gold);">Quarterly AI Workshops</strong> — themed, hands-on, Advisory Board led.</div></div>
+    </div>
+    <div class="card fu d5" style="margin-top:2px;border-color:rgba(245,166,35,0.2);">
+      <p class="body-lt"><span style="color:rgba(245,166,35,0.7);">Note:</span> Only 4 of 20 said they're ready to share how they use AI publicly right now. 14 said "maybe later." The AI Spotlight removes this friction entirely — the Advisory Board curates and shares on their behalf — while still delivering the peer learning the team wants most.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S5 — FRAMEWORK
+═══════════════════════════════════════ -->
+<section class="scene" id="s-framework" data-label="03 · Framework">
+  <span class="scene-tag">03 — The WTI Framework · Three Levels of Change</span>
+  <canvas class="bg" id="cv-fw"></canvas>
+  <div class="inner">
+    <span class="eyebrow fu">2026 Work Trend Index — Microsoft</span>
+    <h2 class="serif-xl fu d1" style="margin-bottom:12px;">Every workstream<br>ladders to one of <span class="gold-text italic">three levels.</span></h2>
+    <p class="body-text fu d2" style="margin-bottom:32px;">Progress at each level reinforces the others. PIC's plan is structured around this framework end to end.</p>
+    <div class="fu d2" style="margin-bottom:2px;">
+      <div class="level-card">
+        <div class="level-tag-cell">Employees</div>
+        <div class="level-body-cell">
+          <div class="level-title">From task execution to directing work</div>
+          <div class="level-desc">Every PIC team member moves from using AI reactively to designing how their work gets done with AI. Judgment and quality control become core competencies — not nice-to-haves.</div>
+        </div>
+      </div>
+    </div>
+    <div class="fu d3" style="margin-bottom:2px;">
+      <div class="level-card">
+        <div class="level-tag-cell">Leaders</div>
+        <div class="level-body-cell">
+          <div class="level-title">Rearchitect work. Model behavior.</div>
+          <div class="level-desc">The Advisory Board leads from experience, not theory. ELT provides visible alignment. Managers create the psychological safety to experiment — and explicitly recognize when people redesign their work with AI.</div>
+        </div>
+      </div>
+    </div>
+    <div class="fu d4" style="margin-bottom:32px;">
+      <div class="level-card">
+        <div class="level-tag-cell">Organization</div>
+        <div class="level-body-cell">
+          <div class="level-title">Become a Learning System</div>
+          <div class="level-desc">PIC's Skills catalog, prompt library, and use case log turn individual wins into org-owned intelligence that compounds every quarter. Every failure captured becomes an org-level safeguard.</div>
+        </div>
+      </div>
+    </div>
+    <div class="quote-wrap fu d5">
+      <p class="quote-text">"Organizational factors account for <span class="gold-text">2x the AI impact</span> of individual effort."</p>
+      <span class="quote-attr"><a href="https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization" target="_blank" style="color:inherit;text-decoration:underline;text-decoration-color:rgba(245,166,35,0.3);">2026 Work Trend Index — Microsoft</a></span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S6 — TRANSFORMATION PARADOX
+═══════════════════════════════════════ -->
+<section class="scene" id="s-paradox" data-label="03 · Paradox">
+  <span class="scene-tag">03 — The Transformation Paradox</span>
+  <canvas class="bg" id="cv-par"></canvas>
+  <div class="inner-sm">
+    <span class="eyebrow fu">PIC's context</span>
+    <h2 class="serif-xl fu d1" style="margin-bottom:20px;">The tension <span class="gold-text italic">every</span> org faces.</h2>
+    <p class="body-text fu d2" style="margin-bottom:28px;">The 2026 WTI identifies a critical tension: employees are ready to reinvent how they work, but the systems around them continue to reward the old way. The same forces accelerating AI adoption are holding it back.</p>
+    <div class="bullet-list fu d3" style="margin-bottom:32px;">
+      <div class="bullet-item"><div class="bdot"></div><span class="btext"><strong>65%</strong> of workers globally fear falling behind if they don't adapt</span></div>
+      <div class="bullet-item"><div class="bdot"></div><span class="btext"><strong>45%</strong> say it feels safer to focus on current goals than redesign work with AI</span></div>
+      <div class="bullet-item"><div class="bdot"></div><span class="btext">Only <strong>13%</strong> are rewarded for AI reinvention — even when it doesn't produce results immediately</span></div>
+    </div>
+    <div class="card gold-top fu d4" style="margin-bottom:24px;">
+      <div class="card-title" style="color:var(--gold);margin-bottom:10px;">PIC's structural advantage</div>
+      <div class="card-body" style="font-size:13px;color:rgba(255,255,255,0.6);line-height:1.7;">The shift from "Work Hard" to <strong style="color:#fff;">"Work Smart"</strong> in our core value has already provided cultural permission for AI adoption. The 2026 WTI identifies org AI culture as the single strongest predictor of AI impact — stronger than any individual factor. PIC's leadership has already moved that variable.</div>
+    </div>
+    <div class="quote-wrap fu d5">
+      <p class="quote-text">"The antidote: visible leadership modeling, psychological safety to experiment, and explicit recognition when people reinvent their work."</p>
+      <span class="quote-attr"><a href="https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization" target="_blank" style="color:inherit;text-decoration:underline;text-decoration-color:rgba(245,166,35,0.3);">2026 Work Trend Index — Microsoft</a></span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S7 — ROADMAP
+═══════════════════════════════════════ -->
+<section class="scene" id="s-roadmap" data-label="04 · Roadmap">
+  <span class="scene-tag">04 — Phased Roadmap</span>
+  <canvas class="bg" id="cv-rm"></canvas>
+  <div class="inner">
+    <span class="eyebrow fu">The path to advantage</span>
+    <h2 class="serif-xl fu d1" style="margin-bottom:48px;">Four phases.<br><span class="gold-text italic">One direction.</span></h2>
+    <div class="timeline fu d2">
+      <div class="tl-item">
+        <div class="tl-dot done"></div>
+        <div class="tl-tag">Phase 1 — Complete</div>
+        <div class="tl-title">Assess</div>
+        <div class="tl-body">Survey complete and analyzed. Baseline established: who's using what, how often, for what. Claude Teams rollout begun late April — ongoing and open-ended.</div>
+        <span class="tl-chip">April 2026 ✓</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-tag">Phase 2 — In Progress</div>
+        <div class="tl-title">Design & Present</div>
+        <div class="tl-body">Advisory Board kicks off May. ELT IDS Session mid–late May — survey findings, 2–3 IDS items, alignment on priorities. Advisory Board delivers Skills/Artifacts process + Governance model mid–late June. ELT Approval Session late June / early July — must be approved at July Quarterly Pulse Meeting.</div>
+        <span class="tl-chip">May – July 2026</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-tag">Phase 3 — Pending ELT Approval</div>
+        <div class="tl-title">Deploy & Enable</div>
+        <div class="tl-body">Claude Teams rollout continues. Skills & Artifacts process activated through Business Ops. Cadence structure launches — AI Spotlight at biweekly huddles, #ai-help Slack channel, AI Workshops. Acceptable use policy published.</div>
+        <span class="tl-chip">Post July Approval</span>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-tag">Phase 4 — Horizon</div>
+        <div class="tl-title">Compound</div>
+        <div class="tl-body">Learning Loop fully operating. Skills catalog growing in Slite. Prompt library in active use. New hire AI onboarding track live. AI showing up explicitly in performance conversations. Scorecard metric tracking active user rate in L10.</div>
+        <span class="tl-chip">Q3 2026 +</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S8 — ADVISORY BOARD
+═══════════════════════════════════════ -->
+<section class="scene" id="s-advisory" data-label="05 · Advisory Board">
+  <span class="scene-tag">05.1 — AI Advisory Board</span>
+  <canvas class="bg" id="cv-ab"></canvas>
+  <div class="inner">
+    <span class="eyebrow fu">Members: Brad · Trista · Ryan · Vince · Kickoff: May · Monthly working sessions</span>
+    <h2 class="serif-xl fu d1" style="margin-bottom:20px;">Lead from <span class="gold-text italic">experience,</span><br>not theory.</h2>
+    <p class="body-text fu d2" style="margin-bottom:32px;">The Advisory Board is PIC's internal AI council. Its role is to shape decisions, drive adoption in their areas, surface what's working, and serve as the first wave of full Claude Teams users.</p>
+    <div class="two-col fu d3" style="margin-bottom:2px;">
+      <div class="card gold-top"><div class="card-title">Governance</div><div class="card-body">Review and approve new Skills & Artifacts before deployment. Set quality standards for AI-assisted work. Monthly working sessions.</div></div>
+      <div class="card gold-top"><div class="card-title">Knowledge Transfer</div><div class="card-body">#ai-help Slack channel as front door for team questions. Selective 1:1 outreach based on use case log patterns. Lead quarterly AI Workshops. Surface wins for the AI Spotlight.</div></div>
+    </div>
+    <div class="two-col fu d4" style="margin-bottom:2px;">
+      <div class="card gold-top"><div class="card-title">Learning Loop</div><div class="card-body">Review AI use case log and rework reports at each monthly meeting. Identify patterns. Recommend workflow adjustments that become org-level safeguards.</div></div>
+      <div class="card gold-top"><div class="card-title">Roadmap Input</div><div class="card-body">Advise on next Skills to build, tools to evaluate, and where to focus next quarter's adoption energy. Owns the Hours Saved metric feasibility question.</div></div>
+    </div>
+    <div class="card fu d5" style="margin-top:2px;border-color:rgba(245,166,35,0.25);">
+      <div class="card-title" style="color:var(--gold);">Mid–Late June Deliverable</div>
+      <div class="card-body">Proposed Skills/Artifacts process + Governance model — handed to Business Ops for refinement and operationalization. Timed to feed the ELT Approval Session at July Quarterly Pulse.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S9 — SKILLS & ARTIFACTS
+═══════════════════════════════════════ -->
+<section class="scene" id="s-skills" data-label="05 · Skills & Artifacts">
+  <span class="scene-tag">05.2 — Skills & Artifacts Process</span>
+  <div class="inner">
+    <span class="eyebrow fu">Owner: Business Ops · Shaped by: Advisory Board</span>
+    <h2 class="serif-xl fu d1" style="margin-bottom:12px;">Skills are <span class="gold-text italic">org assets,</span><br>not personal ones.</h2>
+    <div class="quote-wrap fu d2" style="margin-bottom:32px;">
+      <p class="quote-text">"Every Frontier Firm needs Owned Intelligence — institutional know-how that <span class="gold-text">compounds over time</span>, is unique to the firm, and hard to replicate."</p>
+      <span class="quote-attr"><a href="https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization" target="_blank" style="color:inherit;text-decoration:underline;text-decoration-color:rgba(245,166,35,0.3);">2026 Work Trend Index — Microsoft</a></span>
+    </div>
+    <p class="label fu d3" style="margin-bottom:16px;">Deployment workflow</p>
+    <div class="two-col fu d3" style="gap:2px;margin-bottom:24px;">
+      <div class="card gold-top"><span style="font-family:'DM Serif Display',serif;font-size:28px;color:rgba(245,166,35,0.25);display:block;margin-bottom:6px;">01</span><div class="card-title">Propose</div><div class="card-body">Team member proposes a new Skill or Artifact</div></div>
+      <div class="card gold-top"><span style="font-family:'DM Serif Display',serif;font-size:28px;color:rgba(245,166,35,0.25);display:block;margin-bottom:6px;">02</span><div class="card-title">Review</div><div class="card-body">Advisory Board reviews and approves</div></div>
+      <div class="card gold-top"><span style="font-family:'DM Serif Display',serif;font-size:28px;color:rgba(245,166,35,0.25);display:block;margin-bottom:6px;">03</span><div class="card-title">Deploy</div><div class="card-body">Business Ops uploads to shared Claude Teams environment</div></div>
+      <div class="card gold-top"><span style="font-family:'DM Serif Display',serif;font-size:28px;color:rgba(245,166,35,0.25);display:block;margin-bottom:6px;">04</span><div class="card-title">Brief</div><div class="card-body">Written brief distributed: what it does, when to use it, what it does not do</div></div>
+      <div class="card gold-top"><span style="font-family:'DM Serif Display',serif;font-size:28px;color:rgba(245,166,35,0.25);display:block;margin-bottom:6px;">05</span><div class="card-title">Demo</div><div class="card-body">Demo at next AI Spotlight at biweekly huddle</div></div>
+      <div class="card gold-top"><span style="font-family:'DM Serif Display',serif;font-size:28px;color:rgba(245,166,35,0.25);display:block;margin-bottom:6px;">06</span><div class="card-title">Review & Iterate</div><div class="card-body">Feedback collected at 30 days via Advisory Board Learning Loop review. Skills versioned, old versions retired quarterly.</div></div>
+    </div>
+    <p class="label fu d4" style="margin-bottom:16px;">Additional infrastructure to build</p>
+    <div class="two-col fu d4" style="gap:2px;">
+      <div class="card gold-left"><div class="card-title">Skills Catalog — Slite</div><div class="card-body">Living catalog of all deployed Skills. Every team member knows what exists, what it does, when to use it. Part of new hire onboarding.</div></div>
+      <div class="card gold-left"><div class="card-title">Prompt Library</div><div class="card-body">Shared repo of proven prompts for common tasks across roles. Fed by the AI Spotlight and Learning Loop.</div></div>
+      <div class="card gold-left"><div class="card-title">AI Use Case Log</div><div class="card-body">Lightweight submissions: "I used AI for X, saved Y hours / improved Z." Feeds the Learning Loop and advisory review.</div></div>
+      <div class="card gold-left"><div class="card-title">New Hire AI Onboarding</div><div class="card-body">30-day track: tool access, Skills catalog, prompt library, AI Spotlight archive. Defined before Phase 3 rollout.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S10 — QUALITY CONTROL
+═══════════════════════════════════════ -->
+<section class="scene" id="s-quality" data-label="05 · Quality Control">
+  <span class="scene-tag">05.3 — Quality Control & Output Evaluation</span>
+  <canvas class="bg" id="cv-qc"></canvas>
+  <div class="inner">
+    <span class="eyebrow fu">Owner: Advisory Board (governance) + every team member (execution)</span>
+    <h2 class="serif-xl fu d1" style="margin-bottom:12px;">Humans are the <span class="gold-text italic">GPS.</span></h2>
+    <div class="quote-wrap fu d2" style="margin-bottom:28px;">
+      <p class="quote-text">"As AI scales, the stakes around human evaluation rise. Build an evaluation infrastructure that <span class="gold-text">can keep up with agents.</span>"</p>
+      <span class="quote-attr"><a href="https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization" target="_blank" style="color:inherit;text-decoration:underline;text-decoration-color:rgba(245,166,35,0.3);">2026 Work Trend Index — Microsoft</a></span>
+    </div>
+    <p class="body-text fu d3" style="margin-bottom:24px;">90% of the team experienced rework from AI outputs in the last 30 days. Quality control of AI output is the #1 human skill as AI scales. Three questions every workflow must answer:</p>
+    <div class="bullet-list fu d3" style="margin-bottom:32px;">
+      <div class="bullet-item"><div class="bdot"></div><span class="btext"><strong>Who reviews AI output</strong> before it reaches a client or informs a decision?</span></div>
+      <div class="bullet-item"><div class="bdot"></div><span class="btext"><strong>Who has authority to flag or update</strong> a workflow when output quality drifts?</span></div>
+      <div class="bullet-item"><div class="bdot"></div><span class="btext"><strong>How does a quality failure get captured</strong> and fed back into the Skills improvement cycle?</span></div>
+    </div>
+    <p class="label fu d4" style="margin-bottom:16px;">Four output modes — know which one the task calls for</p>
+    <div class="mode-grid fu d4">
+      <div class="mode-card"><div class="mode-header"><div class="mode-label">Delegation</div></div><div class="mode-body"><div class="mode-desc">Human sets direction; AI executes. Routine tasks, recurring reports, structured drafts.</div><div class="mode-human">Human role: Set intent → review output → approve or redirect</div></div></div>
+      <div class="mode-card"><div class="mode-header"><div class="mode-label">Collaboration</div></div><div class="mode-body"><div class="mode-desc">Human and AI work iteratively. Proposals, analyses, strategic content.</div><div class="mode-human">Human role: Active throughout — judgment, framing, tone</div></div></div>
+      <div class="mode-card"><div class="mode-header"><div class="mode-label">Asking</div></div><div class="mode-body"><div class="mode-desc">Quick exchanges. Lookups, rewrites, reformatting.</div><div class="mode-human">Human role: Light review — human stays responsible for use</div></div></div>
+      <div class="mode-card"><div class="mode-header"><div class="mode-label">Exploration</div></div><div class="mode-body"><div class="mode-desc">Testing what AI can do. New workflows, unfamiliar tasks.</div><div class="mode-human">Human role: Full ownership — this is learning, not production output</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S11 — CADENCE
+═══════════════════════════════════════ -->
+<section class="scene compact" id="s-cadence" data-label="05 · Cadence">
+  <span class="scene-tag">05.4 — Cadence Structure</span>
+  <div class="inner-lg">
+    <span class="eyebrow fu">The cadence is what makes adoption stick.</span>
+    <h2 class="serif-xl fu d1" style="margin-bottom:32px;">Without it, skills go unused.<br><span class="gold-text italic">Wins go uncaptured.</span></h2>
+    <div class="cad-header fu d2">
+      <div class="ch-cell">Format</div>
+      <div class="ch-cell">Frequency</div>
+      <div class="ch-cell">Owner</div>
+      <div class="ch-cell">Purpose</div>
+    </div>
+    <div class="cad-list fu d2">
+      <div class="cad-row">
+        <div class="cad-cell" style="color:var(--gold);">AI Spotlight ★</div>
+        <div class="cad-cell highlight">Bi-weekly</div>
+        <div class="cad-cell">Advisory Board</div>
+        <div class="cad-cell">At biweekly huddles with full team. Advisory Board curates a win from the team — peer learning without requiring anyone to volunteer. Feeds prompt library and use case log.</div>
+      </div>
+      <div class="cad-row">
+        <div class="cad-cell">#ai-help (Slack)</div>
+        <div class="cad-cell">Always on</div>
+        <div class="cad-cell">Advisory Board</div>
+        <div class="cad-cell">Front door for AI questions and support. Slack-first — Advisory Board monitors and responds. Selective 1:1 outreach when a thread needs to go deeper. No standing meeting required.</div>
+      </div>
+      <div class="cad-row">
+        <div class="cad-cell">Advisory Board Meeting</div>
+        <div class="cad-cell">Monthly</div>
+        <div class="cad-cell">Advisory Board</div>
+        <div class="cad-cell">Governance, roadmap, Learning Loop review, Skills pipeline. Standing agenda item: use case log patterns.</div>
+      </div>
+      <div class="cad-row">
+        <div class="cad-cell">AI Workshop</div>
+        <div class="cad-cell">Quarterly</div>
+        <div class="cad-cell">Advisory Board</div>
+        <div class="cad-cell">Hands-on, skill-building, themed. e.g. AI for proposals, AI for reporting, AI for client work. Held across multiple sessions — not a single full-team call. Built from what the Learning Loop surfaces.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S12 — ACCEPTABLE USE POLICY
+═══════════════════════════════════════ -->
+<section class="scene" id="s-aup" data-label="05 · Use Policy">
+  <span class="scene-tag">05.5 — Acceptable Use Policy</span>
+  <canvas class="bg" id="cv-aup"></canvas>
+  <div class="inner">
+    <span class="eyebrow fu">Owner: Business Ops · Shaped by: Advisory Board · Published before Phase 3</span>
+    <h2 class="serif-xl fu d1" style="margin-bottom:20px;">A resource, not<br>a <span class="gold-text italic">restriction.</span></h2>
+    <p class="body-text fu d2" style="margin-bottom:28px;">60% of the team has unresolved questions about data privacy and client confidentiality. 8 of 20 are unsure whether their clients have specific restrictions. Without a policy, every team member is making their own judgment call. The policy should lead with what is <em>enabled</em>, then clarify the guardrails.</p>
+    <p class="label fu d3" style="margin-bottom:16px;">The policy must address</p>
+    <div class="two-col fu d3" style="gap:2px;">
+      <div class="card gold-left"><div class="card-title">Data boundaries</div><div class="card-body">What data can and cannot be entered into AI tools — client data, PII, confidential business information.</div></div>
+      <div class="card gold-left"><div class="card-title">Approved tools</div><div class="card-body">Which tools are approved vs. personal-use-only. Claude Teams is the primary sanctioned environment.</div></div>
+      <div class="card gold-left"><div class="card-title">Client disclosure norms</div><div class="card-body">When and how to disclose AI was used in client deliverables. PIC must have a clear stance before broad rollout.</div></div>
+      <div class="card gold-left"><div class="card-title">Output review requirements</div><div class="card-body">What must be human-reviewed before client delivery. Tied directly to the Quality Control workstream.</div></div>
+      <div class="card gold-left"><div class="card-title">Skill atrophy awareness</div><div class="card-body">Intentional practice of doing some work without AI to keep judgment sharp. Frontier Professionals do this deliberately.</div></div>
+      <div class="card gold-left"><div class="card-title">Incident reporting</div><div class="card-body">How to report a data exposure or quality incident. Feeds into the Learning Loop for org-level safeguards.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S13 — WORK SMART & PERFORMANCE
+═══════════════════════════════════════ -->
+<section class="scene" id="s-culture" data-label="05 · Work Smart">
+  <span class="scene-tag">05.6 — Work Smart & Performance · Owner: Business Ops</span>
+  <canvas class="bg" id="cv-cult"></canvas>
+  <div class="inner-sm">
+    <span class="eyebrow fu">Culture & performance</span>
+    <h2 class="serif-xl fu d1" style="margin-bottom:20px;"><span class="gold-text italic">Yes We Can,</span><br>Work Smart &<br>Solve Problems.</h2>
+    <div class="quote-wrap fu d2" style="margin-bottom:28px;">
+      <p class="quote-text">"Org AI culture accounts for <span class="gold-text">more variance in AI impact</span> than any other single factor — across 29 measured variables."</p>
+      <span class="quote-attr"><a href="https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization" target="_blank" style="color:inherit;text-decoration:underline;text-decoration-color:rgba(245,166,35,0.3);">2026 Work Trend Index — Microsoft</a></span>
+    </div>
+    <p class="body-text fu d3" style="margin-bottom:28px;">PIC's shift from "Work Hard" to "Yes We Can, Work Smart & Solve Problems" is not cosmetic — it is the cultural permission structure for this entire Rock. Leadership has already moved the single most important variable. Now we operationalize it.</p>
+    <p class="label fu d4" style="margin-bottom:14px;">What makes this real, not aspirational</p>
+    <div class="bullet-list fu d4" style="margin-bottom:28px;">
+      <div class="bullet-item"><div class="bdot"></div><span class="btext">AI usage and output quality appear explicitly in performance conversations — not as a gotcha, but a genuine development discussion</span></div>
+      <div class="bullet-item"><div class="bdot"></div><span class="btext">Managers model AI use openly — share what they're trying, what worked, what didn't</span></div>
+      <div class="bullet-item"><div class="bdot"></div><span class="btext">Experimenting is recognized and encouraged, even when the first attempt doesn't produce results</span></div>
+      <div class="bullet-item"><div class="bdot"></div><span class="btext">Team members feel safe suggesting new ways of working — the WTI found this accounts for significant variance in outcomes</span></div>
+    </div>
+    <p class="label fu d5" style="margin-bottom:14px;">EOS / L10 integration</p>
+    <div class="bullet-list fu d5">
+      <div class="bullet-item"><div class="bdot"></div><span class="btext">Recommended scorecard metric: <strong>Active AI user rate</strong> — % of team using Claude Teams according to Claude usage metrics</span></div>
+      <div class="bullet-item"><div class="bdot"></div><span class="btext">AI adoption as a standing agenda item in relevant L10 meetings during rollout</span></div>
+      <div class="bullet-item"><div class="bdot"></div><span class="btext">Advisory Board owns the metric and scorecard update</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S14 — LEARNING SYSTEM LOOP
+═══════════════════════════════════════ -->
+<section class="scene" id="s-loop" data-label="05 · Learning Loop">
+  <span class="scene-tag">05.7 — The Learning System Loop · Owner: Advisory Board</span>
+  <canvas class="bg" id="cv-loop"></canvas>
+  <div class="inner">
+    <span class="eyebrow fu">Monthly review · Feeds: Skills pipeline, prompt library, workshop content</span>
+    <h2 class="serif-xl fu d1" style="margin-bottom:12px;">Wins become <span class="gold-text italic">assets.</span><br>Failures become <span class="gold-text italic">safeguards.</span></h2>
+    <div class="quote-wrap fu d2" style="margin-bottom:32px;">
+      <p class="quote-text">"The firms that <span class="gold-text">learn fastest from their own work</span> will be the ones that win."</p>
+      <span class="quote-attr"><a href="https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization" target="_blank" style="color:inherit;text-decoration:underline;text-decoration-color:rgba(245,166,35,0.3);">2026 Work Trend Index — Microsoft</a></span>
+    </div>
+    <p class="body-text fu d3" style="margin-bottom:32px;">Most AI adoption plans focus on deployment. Frontier Firms focus on absorption — capturing what works, codifying it, and feeding it back into how work is designed. This is the difference between individual wins and institutional advantage.</p>
+    <div class="num-list fu d3">
+      <div class="num-item"><div class="nnum">01</div><div class="nbody"><div class="ntitle">Team logs wins and failures</div><div class="ndesc">AI Use Case Log in Slite — lightweight, not a burden. "I used AI for X, saved Y / improved Z."</div></div></div>
+      <div class="num-item"><div class="nnum">02</div><div class="nbody"><div class="ntitle">Advisory Board curates the AI Spotlight</div><div class="ndesc">Best wins featured at biweekly huddles. Peer learning without requiring public commitment.</div></div></div>
+      <div class="num-item"><div class="nnum">03</div><div class="nbody"><div class="ntitle">Advisory Board reviews the full log monthly</div><div class="ndesc">Patterns in wins AND failures. Not just celebration — diagnosis.</div></div></div>
+      <div class="num-item"><div class="nnum">04</div><div class="nbody"><div class="ntitle">High-value prompts graduate to the Prompt Library</div><div class="ndesc">Proven workflows captured and made available to the full team in Slite.</div></div></div>
+      <div class="num-item"><div class="nnum">05</div><div class="nbody"><div class="ntitle">Proven patterns become formal Skills</div><div class="ndesc">Enter the Skills & Artifacts workflow — reviewed, deployed, briefed, demoed.</div></div></div>
+      <div class="num-item"><div class="nnum">06</div><div class="nbody"><div class="ntitle">Failure patterns inform policy and quality updates</div><div class="ndesc">AUP revisions, quality control updates, Skills documentation. The loop closes.</div></div></div>
+      <div class="num-item"><div class="nnum">07</div><div class="nbody"><div class="ntitle">Workshops built from what the loop surfaces</div><div class="ndesc">Always grounded in what the team is actually doing — not generic AI training.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S15 — RISKS
+═══════════════════════════════════════ -->
+<section class="scene" id="s-risks" data-label="06 · Risks">
+  <span class="scene-tag">06 — Risks & Mitigations · The Transformation Paradox</span>
+  <canvas class="bg" id="cv-risk"></canvas>
+  <div class="inner">
+    <span class="eyebrow fu">Named. Owned. Mitigated.</span>
+    <h2 class="serif-xl fu d1" style="margin-bottom:12px;">Six risks <span class="gold-text italic">PIC</span><br>is already addressing.</h2>
+    <div class="quote-wrap fu d2" style="margin-bottom:32px;">
+      <p class="quote-text">"Productivity gains at the edge do not automatically become <span class="gold-text">enterprise transformation at the core.</span>"</p>
+      <span class="quote-attr"><a href="https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization" target="_blank" style="color:inherit;text-decoration:underline;text-decoration-color:rgba(245,166,35,0.3);">2026 Work Trend Index — Microsoft</a></span>
+    </div>
+    <div class="fu d3">
+      <div class="risk-item">
+        <div class="risk-header"><span class="risk-name">ELT Misalignment</span><span class="risk-status">IDS + Approval sessions</span></div>
+        <div class="risk-track"><div class="risk-fill" data-w="85"></div></div>
+        <div class="risk-note">IDS framing — not a data dump. Approval Session is a decision session. The Advisory Board models AI use visibly and consistently. Only 26% of workers globally say their leadership is clearly aligned on AI.</div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-header"><span class="risk-name">Quality Failures at Scale</span><span class="risk-status">Review roles + Learning Loop</span></div>
+        <div class="risk-track"><div class="risk-fill" data-w="80"></div></div>
+        <div class="risk-note">Skills carry "when not to use" documentation. Quality Control workstream defines named reviewers. Failure patterns feed Learning Loop — becoming org-level safeguards.</div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-header"><span class="risk-name">Skill Atrophy</span><span class="risk-status">AUP + Workshops</span></div>
+        <div class="risk-track"><div class="risk-fill" data-w="70"></div></div>
+        <div class="risk-note">Acceptable Use Policy explicitly addresses intentional non-AI practice. Frontier Professionals intentionally do some work without AI (43% vs 30%) to keep judgment sharp.</div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-header"><span class="risk-name">Tool Sprawl Continuing</span><span class="risk-status">Claude Teams primary env</span></div>
+        <div class="risk-track"><div class="risk-fill" data-w="82"></div></div>
+        <div class="risk-note">Claude Teams deployment creates a sanctioned primary environment. AUP defines approved vs. personal-use-only tools with clear rationale.</div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-header"><span class="risk-name">Client Data Exposure</span><span class="risk-status">AM restriction register</span></div>
+        <div class="risk-track"><div class="risk-fill" data-w="68"></div></div>
+        <div class="risk-note">AUP published before rollout. AMs documenting client restrictions in a register. Guardrails built into relevant Skills. 8 of 20 team members currently unsure of client restrictions.</div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-header"><span class="risk-name">Adoption Plateauing After Launch</span><span class="risk-status">Cadence structure</span></div>
+        <div class="risk-track"><div class="risk-fill" data-w="75"></div></div>
+        <div class="risk-note">AI Spotlight keeps wins visible. #ai-help keeps help available. Workshops keep skills building. Learning Loop keeps the org improving. Cadence is the antidote to the Transformation Paradox.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S16 — ELT TOUCHPOINTS
+═══════════════════════════════════════ -->
+<section class="scene" id="s-elt" data-label="07 · ELT Touchpoints">
+  <span class="scene-tag">07 — ELT Touchpoints</span>
+  <canvas class="bg" id="cv-elt"></canvas>
+  <div class="inner">
+    <span class="eyebrow fu">Two distinct conversations. Two distinct asks.</span>
+    <h2 class="serif-xl fu d1" style="margin-bottom:20px;">Sounding board.<br>Then <span class="gold-text italic">decision-maker.</span></h2>
+    <p class="body-text fu d2" style="margin-bottom:32px;">ELT has two roles in this Rock. These are different conversations and must be treated as such. What ELT must not be asked to do in either session: absorb a data dump, review a document in the room, or make a decision without a clear framing of what is being decided.</p>
+    <div class="fu d3" style="margin-bottom:2px;">
+      <div class="elt-grid">
+        <div class="elt-tag">IDS Session</div>
+        <div class="elt-cell">
+          <div class="elt-label">When</div>
+          <div class="elt-text" style="margin-bottom:12px;">Mid–Late May 2026</div>
+          <div class="elt-label">What ELT sees</div>
+          <div class="elt-text" style="margin-bottom:12px;">Survey findings. 2–3 priority issues framed as IDS items. Gaps between where the team is and what the org is built to support.</div>
+          <div class="elt-label">Format</div>
+          <div class="elt-text" style="margin-bottom:12px;">Working session — not a presentation. ELT identifies and solves.</div>
+          <div class="elt-label">The ask</div>
+          <div class="elt-text">Alignment on priorities before Advisory Board goes to work on the governance model.</div>
+        </div>
+        <div class="elt-cell">
+          <div class="elt-label">When</div>
+          <div class="elt-text" style="margin-bottom:12px;">Late June / Early July — <strong style="color:var(--gold);">must be approved at July Quarterly Pulse Meeting</strong></div>
+          <div class="elt-label">What ELT sees</div>
+          <div class="elt-text" style="margin-bottom:12px;">Governance model. Claude Teams deployment scope and seat allocation. Phased roadmap. KPIs and scorecard metric.</div>
+          <div class="elt-label">Format</div>
+          <div class="elt-text" style="margin-bottom:12px;">Decision session. Come prepared to say yes to specific items.</div>
+          <div class="elt-label">The ask</div>
+          <div class="elt-text">Greenlight on governance, deployment scope, and roadmap. Commitment to visible AI modeling from leadership.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S17 — KPIs
+═══════════════════════════════════════ -->
+<section class="scene compact" id="s-kpis" data-label="08 · KPIs">
+  <span class="scene-tag">08 — KPIs & Measurement</span>
+  <div class="inner">
+    <span class="eyebrow fu">Define metrics before rollout. What gets measured gets managed.</span>
+    <h2 class="serif-xl fu d1" style="margin-bottom:12px;">Five metrics.<br><span class="gold-text italic">One direction.</span></h2>
+    <p class="body-text fu d2" style="margin-bottom:28px;">Defined and baselined before Phase 3 begins. Reviewed by the Advisory Board monthly and tracked as a scorecard metric in L10. Self-reported metrics have limitations — the goal is directional signal and shared visibility, not audited precision.</p>
+    <div class="kpi-list fu d3">
+      <div class="kpi-row">
+        <div class="kpi-left"><div class="kpi-name">Active user rate</div><div class="kpi-def">% of team using Claude Teams according to Claude usage report metrics — the primary scorecard metric</div></div>
+        <div class="kpi-owner">Advisory Board / Business Ops</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-left"><div class="kpi-name">Skills deployed</div><div class="kpi-def">Number of approved Skills active in Claude Teams environment. Baseline: 0 (pre-deployment)</div></div>
+        <div class="kpi-owner">Business Ops</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-left"><div class="kpi-name">Learning Loop submissions</div><div class="kpi-def">AI Use Case Log entries per month — wins and failures combined</div></div>
+        <div class="kpi-owner">Advisory Board</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-left"><div class="kpi-name">AI Spotlight coverage</div><div class="kpi-def">Number of distinct team members whose wins have been featured in trailing 90 days</div></div>
+        <div class="kpi-owner">Advisory Board</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-left">
+          <div class="kpi-name">Hours saved <span style="font-size:10px;color:rgba(245,166,35,0.5);font-weight:400;">(aspirational)</span></div>
+          <div class="kpi-def">Aggregate hours saved per month via Use Case Log. Included if Advisory Board identifies a reliable capture method — kept if feasible, dropped if not.</div>
+        </div>
+        <div class="kpi-owner">Advisory Board</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S18 — NEXT STEPS
+═══════════════════════════════════════ -->
+<section class="scene compact" id="s-nextsteps" data-label="09 · Next Steps">
+  <span class="scene-tag">09 — Immediate Next Steps</span>
+  <div class="inner-lg">
+    <span class="eyebrow fu">Owned. Dated. Actionable.</span>
+    <h2 class="serif-xl fu d1" style="margin-bottom:32px;">12 actions.<br><span class="gold-text italic">No ambiguity.</span></h2>
+    <div class="steps-header fu d2">
+      <div class="sh-cell">#</div>
+      <div class="sh-cell">Action</div>
+      <div class="sh-cell">Owner</div>
+      <div class="sh-cell">Timing</div>
+      <div class="sh-cell">Status</div>
+    </div>
+    <div class="steps-list fu d2">
+      <div class="step-row"><div class="step-num-cell">1</div><div class="step-cell action">Survey results analyzed and baseline documented</div><div class="step-cell">Brad</div><div class="step-cell">End of April</div><div class="step-cell"><span class="step-status status-done">✓ Complete</span></div></div>
+      <div class="step-row"><div class="step-num-cell">2</div><div class="step-cell action">Claude Teams rollout — ongoing, open-ended</div><div class="step-cell">Brad / Business Ops</div><div class="step-cell">Started late April</div><div class="step-cell"><span class="step-status status-prog">In Progress</span></div></div>
+      <div class="step-row"><div class="step-num-cell">3</div><div class="step-cell action">Advisory Board kickoff — align on role and June deliverable</div><div class="step-cell">Brad</div><div class="step-cell">May</div><div class="step-cell"><span class="step-status status-pend">Pending</span></div></div>
+      <div class="step-row"><div class="step-num-cell">4</div><div class="step-cell action">Build ELT IDS session from survey findings — 2–3 IDS items, not a data dump</div><div class="step-cell">Brad</div><div class="step-cell">Mid–Late May</div><div class="step-cell"><span class="step-status status-prog">In Progress</span></div></div>
+      <div class="step-row"><div class="step-num-cell">5</div><div class="step-cell action">Draft Acceptable Use Policy — short, internal, not legal. Business Ops owns, Advisory Board shapes.</div><div class="step-cell">Business Ops + Advisory Board</div><div class="step-cell">May–June</div><div class="step-cell"><span class="step-status status-pend">Pending</span></div></div>
+      <div class="step-row"><div class="step-num-cell">6</div><div class="step-cell action">Advisory Board delivers Skills/Artifacts process + Governance model</div><div class="step-cell">Advisory Board</div><div class="step-cell">Mid–Late June</div><div class="step-cell"><span class="step-status status-pend">Pending</span></div></div>
+      <div class="step-row"><div class="step-num-cell">7</div><div class="step-cell action">Confirm ELT Approval Session date — must align with July Quarterly Pulse</div><div class="step-cell">Brad</div><div class="step-cell">May–June</div><div class="step-cell"><span class="step-status status-pend">Pending</span></div></div>
+      <div class="step-row"><div class="step-num-cell">8</div><div class="step-cell action">Launch AI Use Case Log in Slite — lightweight, not a burden</div><div class="step-cell">Business Ops</div><div class="step-cell">Before Phase 3</div><div class="step-cell"><span class="step-status status-pend">Pending</span></div></div>
+      <div class="step-row"><div class="step-num-cell">9</div><div class="step-cell action">Define Claude Teams seat allocation — full vs. limited access by role</div><div class="step-cell">Brad + ELT</div><div class="step-cell">At Approval Session</div><div class="step-cell"><span class="step-status status-pend">Pending</span></div></div>
+      <div class="step-row"><div class="step-num-cell">10</div><div class="step-cell action">Create client restriction register — AMs document known client AI restrictions</div><div class="step-cell">AMs + Brad</div><div class="step-cell">May</div><div class="step-cell"><span class="step-status status-pend">Pending</span></div></div>
+      <div class="step-row"><div class="step-num-cell">11</div><div class="step-cell action">Launch AI Spotlight at next Biweekly Huddle — Advisory Board sources first win</div><div class="step-cell">Advisory Board</div><div class="step-cell">Next huddle</div><div class="step-cell"><span class="step-status status-pend">Pending</span></div></div>
+      <div class="step-row"><div class="step-num-cell">12</div><div class="step-cell action">Advisory Board to evaluate feasibility of Hours Saved metric — recommend approach or drop</div><div class="step-cell">Advisory Board</div><div class="step-cell">Q3</div><div class="step-cell"><span class="step-status status-pend">Pending</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     S19 — CLOSING
+═══════════════════════════════════════ -->
+<section class="scene" id="s-close" data-label="Closing">
+  <canvas class="bg" id="cv-close"></canvas>
+  <div class="inner" style="text-align:center;position:relative;z-index:5;">
+    <div class="close-stacked fu" style="margin-bottom:32px;">
+      <span>Yes</span>
+      <span class="g">We</span>
+      <span class="i">Can.</span>
+    </div>
+    <div class="gold-rule center fu d1"></div>
+    <p class="body-text fu d2" style="max-width:440px;margin:0 auto 36px;">Work Smart, Solve Problems — and build the systems that make every person on this team more capable, every quarter, than they were the last. That is what this Rock delivers.</p>
+    <div class="quote-wrap fu d3" style="text-align:left;max-width:480px;margin:0 auto 36px;">
+      <p class="quote-text">"The real question isn't whether people have the right skills. It's whether the organization is <span class="gold-text">built to unlock them.</span>"</p>
+      <span class="quote-attr"><a href="https://www.microsoft.com/en-us/worklab/work-trend-index/agents-human-agency-and-the-opportunity-for-every-organization" target="_blank" style="color:inherit;text-decoration:underline;text-decoration-color:rgba(245,166,35,0.3);">2026 Work Trend Index — Microsoft</a></span>
+    </div>
+    <p style="font-size:9px;letter-spacing:.28em;color:rgba(245,166,35,0.25);text-transform:uppercase;" class="fu d4">PIC · AI Advisory Board · Q2 2026</p>
+    <p style="margin-top:12px;font-size:10px;color:rgba(255,255,255,0.2);" class="fu d4">Source: 2026 Work Trend Index Annual Report — Microsoft / Dr. Karim Lakhani, Harvard Business School · May 2026<br>microsoft.com/en-us/worklab/work-trend-index/</p>
+  </div>
+</section>
+
+<script>
+(function(){
+  const R = (a,b)=>a+Math.random()*(b-a);
+
+  /* ── CANVAS RENDERERS ── */
+  function burst(cv,count,aMax){
+    const c=cv.getContext('2d'),W=cv.width,H=cv.height,cx=W/2,cy=H/2;
+    const base=Math.min(W,H)*.07,max=Math.min(W,H)*.68;
+    c.clearRect(0,0,W,H);
+    for(let i=0;i<count;i++){
+      const a=(i/count)*Math.PI*2+R(-.05,.05),l=R(base,max*R(.15,1)),t=l/max;
+      c.beginPath();c.moveTo(cx+Math.cos(a)*base*.3,cy+Math.sin(a)*base*.3);
+      c.lineTo(cx+Math.cos(a)*l,cy+Math.sin(a)*l);
+      c.strokeStyle=`rgba(245,166,35,${R(.02,aMax)*(1-t*.6)})`;
+      c.lineWidth=R(.3,1.1);c.stroke();
+    }
+    const g=c.createRadialGradient(cx,cy,0,cx,cy,base*2.2);
+    g.addColorStop(0,'rgba(245,166,35,0.07)');g.addColorStop(1,'rgba(0,0,0,0)');
+    c.fillStyle=g;c.beginPath();c.arc(cx,cy,base*2.2,0,Math.PI*2);c.fill();
+  }
+
+  function particles(cv,n,aMax){
+    const c=cv.getContext('2d'),W=cv.width,H=cv.height;
+    c.clearRect(0,0,W,H);
+    for(let i=0;i<n;i++){c.beginPath();c.arc(R(0,W),R(0,H),R(.4,2),0,Math.PI*2);c.fillStyle=`rgba(245,166,35,${R(.03,aMax)})`;c.fill();}
+  }
+
+  function diagonals(cv){
+    const c=cv.getContext('2d'),W=cv.width,H=cv.height;
+    c.clearRect(0,0,W,H);
+    for(let i=-H;i<W+H;i+=55){c.beginPath();c.moveTo(i,0);c.lineTo(i+H,H);c.strokeStyle=`rgba(245,166,35,${R(.02,.07)})`;c.lineWidth=.5;c.stroke();}
+  }
+
+  function grid(cv){
+    const c=cv.getContext('2d'),W=cv.width,H=cv.height;
+    c.clearRect(0,0,W,H);
+    for(let x=0;x<W;x+=52){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.strokeStyle=`rgba(245,166,35,${R(.02,.06)})`;c.lineWidth=.5;c.stroke();}
+    for(let y=0;y<H;y+=52){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.strokeStyle=`rgba(245,166,35,${R(.02,.06)})`;c.lineWidth=.5;c.stroke();}
+  }
+
+  function concentric(cv){
+    const c=cv.getContext('2d'),W=cv.width,H=cv.height,cx=W/2,cy=H/2;
+    c.clearRect(0,0,W,H);
+    const max=Math.max(W,H)*.8;
+    for(let r=40;r<max;r+=36){
+      c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);
+      c.strokeStyle=`rgba(245,166,35,${R(.02,.08)*(1-r/max)})`;
+      c.lineWidth=.5;c.stroke();
+    }
+  }
+
+  function size(cv){
+    const sc=cv.closest('.scene');
+    cv.width=sc.offsetWidth||window.innerWidth;
+    cv.height=sc.offsetHeight||window.innerHeight;
+  }
+
+  const draws={
+    'cv-cover': cv=>{burst(cv,300,.28);},
+    'cv-ns':    cv=>{particles(cv,60,.15);},
+    'cv-gaps':  cv=>{diagonals(cv);},
+    'cv-fw':    cv=>{grid(cv);},
+    'cv-par':   cv=>{concentric(cv);},
+    'cv-rm':    cv=>{particles(cv,50,.12);},
+    'cv-ab':    cv=>{diagonals(cv);},
+    'cv-qc':    cv=>{grid(cv);},
+    'cv-aup':   cv=>{particles(cv,70,.15);},
+    'cv-cult':  cv=>{concentric(cv);},
+    'cv-loop':  cv=>{grid(cv);},
+    'cv-risk':  cv=>{diagonals(cv);},
+    'cv-elt':   cv=>{particles(cv,60,.12);},
+    'cv-close': cv=>{burst(cv,260,.30);},
+  };
+
+  function renderAll(){
+    Object.entries(draws).forEach(([id,fn])=>{
+      const cv=document.getElementById(id);
+      if(!cv)return;
+      size(cv);fn(cv);
+    });
+  }
+
+  /* ── BUILD SIDE NAV ── */
+  const scenes=Array.from(document.querySelectorAll('.scene[data-label]'));
+  const navEl=document.getElementById('sidenav');
+  scenes.forEach((sc,i)=>{
+    const d=document.createElement('div');
+    d.className='sdot';
+    d.innerHTML=`<span class="sdot-tip">${sc.dataset.label}</span>`;
+    d.onclick=()=>sc.scrollIntoView({behavior:'smooth'});
+    navEl.appendChild(d);
+  });
+
+  /* ── REVEAL OBSERVER ── */
+  const revObs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(!e.isIntersecting)return;
+      e.target.classList.add('on');
+      e.target.querySelectorAll('.risk-fill').forEach(b=>{b.style.width=b.dataset.w+'%';});
+      e.target.querySelectorAll('.stat-cell').forEach(c=>c.classList.add('on'));
+    });
+  },{threshold:.1,rootMargin:'0px 0px -30px 0px'});
+
+  document.querySelectorAll('.fu,.fl,.fr,.si').forEach(el=>revObs.observe(el));
+
+  /* ── SECTION OBSERVER (dots + jumpnav) ── */
+  const dots=Array.from(navEl.querySelectorAll('.sdot'));
+  const secObs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(!e.isIntersecting)return;
+      const idx=scenes.indexOf(e.target);
+      dots.forEach((d,i)=>d.classList.toggle('on',i===idx));
+    });
+  },{threshold:.4});
+  scenes.forEach(s=>secObs.observe(s));
+
+  /* ── PROGRESS BAR ── */
+  window.addEventListener('scroll',()=>{
+    const t=document.body.scrollHeight-window.innerHeight;
+    document.getElementById('prog').style.width=(t>0?(scrollY/t)*100:0)+'%';
+  },{passive:true});
+
+  /* ── INIT ── */
+  setTimeout(()=>{document.querySelectorAll('#s-cover .fu').forEach(el=>el.classList.add('on'));},350);
+  window.addEventListener('resize',renderAll);
+  renderAll();
+})();
+</script>
+</body>
+</html>
+EOF
+echo "done"
